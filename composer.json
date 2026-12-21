@@ -1,0 +1,68 @@
+{
+  "name": "gouveatech/i18n",
+  "description": "A framework-agnostic internationalization library for the GouveaTech PHP Framework.",
+  "type": "library",
+  "license": "MIT",
+  "keywords": ["i18n", "internationalization", "translations", "locale", "php"],
+  "homepage": "https://github.com/gouveatech/i18n",
+  "authors": [
+    {
+      "name": "Angelo Gouvea",
+      "homepage": "https://github.com/gouveatech"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/gouveatech/i18n/issues",
+    "source": "https://github.com/gouveatech/i18n",
+    "security": "https://github.com/gouveatech/i18n/security/policy"
+  },
+  "require": {
+    "php": ">=8.1 <8.6"
+  },
+  "require-dev": {
+    "gouveatech/core": "^0.1.0",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^10.5"
+  },
+  "suggest": {
+    "ext-intl": "Required for ICU plural rules and localized date, number, percent and currency formatting.",
+    "gouveatech/core": "Optional scoped ServiceProvider integration.",
+    "gouveatech/money": "Optional exact monetary values can be passed to the Money formatter without float conversion."
+  },
+  "autoload": {
+    "psr-4": {
+      "GouveaTech\\I18n\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "GouveaTech\\I18n\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "validate-metadata": "composer validate --strict",
+    "lint": "php scripts/lint.php",
+    "test": "phpunit --configuration phpunit.xml.dist",
+    "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+    "security-audit": "composer audit --locked",
+    "demo": "php examples/basic.php",
+    "check": [
+      "@validate-metadata",
+      "@lint",
+      "@test",
+      "@analyse",
+      "@security-audit",
+      "@demo"
+    ]
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {},
+    "platform-check": true,
+    "platform": {
+      "php": "8.1.0"
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

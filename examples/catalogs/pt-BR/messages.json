@@ -1,0 +1,12 @@
+{
+  "greeting": {
+    "welcome": "Olá, {name}!"
+  },
+  "cart": {
+    "items": {
+      "zero": "Seu carrinho está vazio.",
+      "one": "Você tem {count} item.",
+      "other": "Você tem {count} itens."
+    }
+  }
+}
