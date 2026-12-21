@@ -2,9 +2,10 @@
 
 ## Status
 
-Candidate `v0.1.0` is ready for independent audit. The source and archive checks passed locally. GitHub Actions
-has not run yet; this report will be updated after the authorized push and CI result. No tag, GitHub Release or
-Packagist publication was created.
+Candidate `v0.1.0` is ready for independent audit. The source and archive checks passed locally and the final
+GitHub Actions run passed 12/12 jobs. CI initially exposed one PHP 8.1 syntax incompatibility in an integration
+test; it was corrected and the full matrix passed on the subsequent run. No tag, GitHub Release or Packagist
+publication was created.
 
 ## Implemented contracts
 
@@ -44,8 +45,14 @@ Packagist publication was created.
 - PHPUnit on PHP 8.5.13 / Windows with `php_intl.dll` enabled: 23 tests, 53 assertions passed.
 - PHPStan maximum level, no baseline: passed.
 - Executable example: passed in the checkout and from the installed package directory.
-- Code Audit content scan: 0 findings. Git metadata audit is pending the first remote push because `origin/main`
-  does not exist yet.
+- Code Audit content scan: 0 findings. Git metadata audit checked the four initial commits and the later
+  PHP 8.1 correction (one commit after the first push); both returned 0 findings. The final CI Code Audit job
+  also passed.
+- GitHub Actions run 1 failed only on PHP 8.1 Ubuntu/Windows because PHP 8.1 cannot parse the standalone `null`
+  return type in `OptionalIntegrationTest`. The test closure's redundant return annotation was removed in
+  `de4ef02a1ae3d0c7f25d3c5ca28173f474866ac1`; its behavior is unchanged.
+- GitHub Actions run 2 passed 12/12 jobs, including PHP 8.1–8.5 on Ubuntu and Windows, PHP 8.5 Ubuntu without
+  `ext-intl`, and Code Audit: https://github.com/gouveatech/i18n/actions/runs/50917497357.
 - One symlink regression was skipped locally because Windows denied symlink creation. The CI matrix also runs on
   Ubuntu, where the symlink case is expected to execute.
 
@@ -64,7 +71,10 @@ Packagist publication was created.
 ## Commits and CI
 
 - Functional candidate SHA: `be36cb55de50b10c5151357d05d550a969032a62`.
-- Report commit and final CI run: pending.
+- PHP 8.1 compatibility correction: `de4ef02a1ae3d0c7f25d3c5ca28173f474866ac1` (test-only; runtime code is
+  unchanged).
+- Final verified code SHA: `de4ef02a1ae3d0c7f25d3c5ca28173f474866ac1`.
+- CI run 2: 12/12 jobs passed at the final verified code SHA.
 - Workflow matrix: PHP 8.1–8.5 on Ubuntu and Windows with `ext-intl`, plus PHP 8.5 Ubuntu without it, and a
   Code Audit job.
 
