@@ -38,12 +38,16 @@ jobs:
           extensions: ${{ matrix.intl == '1' && 'intl' || 'intl-' }}
           coverage: none
           tools: composer:v2
-      - name: Report ext-intl
+      - name: Disable ext-intl where setup-php leaves it enabled
+        if: matrix.intl == '0' && runner.os == 'Linux'
+        # The verification step below fails the job if intl is still loaded.
+        run: sudo phpdismod -v ${{ matrix.php }} -s cli intl || true
+      - name: Verify ext-intl matches the matrix
         shell: bash
         run: |
-          state=$(php -r "echo extension_loaded('intl') ? 'loaded' : 'absent';")
-          echo "::notice title=ext-intl::PHP ${{ matrix.php }} on ${{ matrix.os }}: ext-intl $state; $(php --ini | tr '\n' ' ')"
-          php -m | grep -i intl || true
+          state=$(php -r "echo extension_loaded('intl') ? '1' : '0';")
+          echo "::notice title=ext-intl::PHP ${{ matrix.php }} on ${{ matrix.os }}: expected ${{ matrix.intl }}, loaded $state"
+          test "$state" = "${{ matrix.intl }}" || { echo "::error title=ext-intl::ext-intl state $state differs from the matrix value ${{ matrix.intl }}"; exit 1; }
       - name: Install locked dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run checks and executable example
@@ -72,6 +76,16 @@ jobs:
           extensions: ${{ matrix.intl == '1' && 'intl' || 'intl-' }}
           coverage: none
           tools: composer:v2
+      - name: Disable ext-intl where setup-php leaves it enabled
+        if: matrix.intl == '0' && runner.os == 'Linux'
+        # The verification step below fails the job if intl is still loaded.
+        run: sudo phpdismod -v ${{ matrix.php }} -s cli intl || true
+      - name: Verify ext-intl matches the matrix
+        shell: bash
+        run: |
+          state=$(php -r "echo extension_loaded('intl') ? '1' : '0';")
+          echo "::notice title=ext-intl::PHP ${{ matrix.php }} on ${{ matrix.os }}: expected ${{ matrix.intl }}, loaded $state"
+          test "$state" = "${{ matrix.intl }}" || { echo "::error title=ext-intl::ext-intl state $state differs from the matrix value ${{ matrix.intl }}"; exit 1; }
       - name: Install the git archive of HEAD in a clean project, run the example and the smoke test
         run: php scripts/consumer-check.php
 
