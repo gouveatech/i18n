@@ -43,7 +43,7 @@ final class OptionalIntegrationTest extends TestCase
         self::assertSame('pt-BR', $scope->run('tenant-a', static fn (): ?string => $context->current()));
         self::assertNull($context->current());
         $this->expectException(TenantLocaleUnavailableException::class);
-        $scope->run('tenant-b', static fn (): null => null);
+        $scope->run('tenant-b', static fn () => null);
     }
 
     public function testValidatorAndMvcAdaptersExposeTextWithoutEscapingClaims(): void
