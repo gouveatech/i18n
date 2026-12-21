@@ -39,8 +39,11 @@ jobs:
           coverage: none
           tools: composer:v2
       - name: Report ext-intl
+        shell: bash
         run: |
-          php -r "echo extension_loaded('intl') ? 'ext-intl loaded, ICU ' . INTL_ICU_VERSION : 'ext-intl absent', PHP_EOL;"
+          state=$(php -r "echo extension_loaded('intl') ? 'loaded' : 'absent';")
+          echo "::notice title=ext-intl::PHP ${{ matrix.php }} on ${{ matrix.os }}: ext-intl $state; $(php --ini | tr '\n' ' ')"
+          php -m | grep -i intl || true
       - name: Install locked dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run checks and executable example
