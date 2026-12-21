@@ -39,7 +39,8 @@ jobs:
           coverage: none
           tools: composer:v2
       - name: Report ext-intl
-        run: php -r "echo 'ext-intl: ', extension_loaded('intl') ? 'loaded ' . INTL_ICU_VERSION : 'absent', PHP_EOL;"
+        run: |
+          php -r "echo extension_loaded('intl') ? 'ext-intl loaded, ICU ' . INTL_ICU_VERSION : 'ext-intl absent', PHP_EOL;"
       - name: Install locked dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run checks and executable example
