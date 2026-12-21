@@ -19,15 +19,20 @@ final class LocaleNormalizer
             throw new InvalidLocaleException('The locale identifier is invalid.');
         }
 
+        // BCP 47 casing: language lowercase, script (position 1) title case, region (position 1, or 2
+        // after a script) uppercase. Variants, singletons and extension/private-use subtags are
+        // lowercase, so "en-US-u-nu-latn" keeps its canonical spelling.
+        $scriptSeen = false;
         foreach ($parts as $index => $part) {
-            if ($index === 0) {
-                $parts[$index] = strtolower($part);
-            } elseif (strlen($part) === 4 && ctype_alpha($part)) {
-                $parts[$index] = strtoupper($part[0]) . strtolower(substr($part, 1));
-            } elseif ((strlen($part) === 2 && ctype_alpha($part)) || (strlen($part) === 3 && ctype_digit($part))) {
+            $lower = strtolower($part);
+            $isRegionPosition = $index === 1 || ($index === 2 && $scriptSeen);
+            if ($index === 1 && strlen($part) === 4 && ctype_alpha($part)) {
+                $parts[$index] = ucfirst($lower);
+                $scriptSeen = true;
+            } elseif ($isRegionPosition && ((strlen($part) === 2 && ctype_alpha($part)) || (strlen($part) === 3 && ctype_digit($part)))) {
                 $parts[$index] = strtoupper($part);
             } else {
-                $parts[$index] = strtolower($part);
+                $parts[$index] = $lower;
             }
         }
 

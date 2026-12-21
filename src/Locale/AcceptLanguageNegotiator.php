@@ -59,32 +59,50 @@ final class AcceptLanguageNegotiator
             $preferences[] = ['tag' => $tag, 'quality' => $quality, 'index' => $index];
         }
 
+        // Each supported locale takes its quality from, in order: the most specific range that
+        // matches it (exact tag or prefix, RFC 4647 basic filtering, where q=0 excludes); failing
+        // that, the best positive range in the same primary language ("pt-PT" can select "pt-BR",
+        // "pt-BR" can select "pt"); failing that, "*".
         $candidates = [];
         foreach ($supported as $supportedIndex => $candidate) {
-            $matching = [];
+            $language = explode('-', $candidate, 2)[0];
+            $specific = [];
+            $sameLanguage = [];
+            $wildcard = [];
             foreach ($preferences as $preference) {
                 $tag = $preference['tag'];
-                $matches = $tag === '*' || $candidate === $tag || str_starts_with($candidate, $tag . '-');
-                if ($matches) {
-                    $matching[] = [
-                        'specificity' => $tag === '*' ? 0 : count(explode('-', $tag)),
-                        'quality' => $preference['quality'],
-                        'index' => $preference['index'],
-                    ];
+                $match = ['specificity' => count(explode('-', $tag)), 'quality' => $preference['quality'], 'index' => $preference['index']];
+                if ($tag === '*') {
+                    $wildcard[] = $match;
+                } elseif ($candidate === $tag || str_starts_with($candidate, $tag . '-')) {
+                    $specific[] = $match;
+                } elseif ($preference['quality'] > 0.0 && explode('-', $tag, 2)[0] === $language) {
+                    $sameLanguage[] = $match;
                 }
             }
-            if ($matching === []) {
+            if ($specific !== []) {
+                usort($specific, static fn (array $a, array $b): int => ($b['specificity'] <=> $a['specificity'])
+                    ?: ($b['quality'] <=> $a['quality'])
+                    ?: ($a['index'] <=> $b['index']));
+                $effective = $specific[0];
+                $tier = 0;
+            } elseif ($sameLanguage !== []) {
+                usort($sameLanguage, static fn (array $a, array $b): int => ($b['quality'] <=> $a['quality'])
+                    ?: ($a['index'] <=> $b['index']));
+                $effective = $sameLanguage[0];
+                $tier = 1;
+            } elseif ($wildcard !== []) {
+                $effective = $wildcard[0];
+                $tier = 2;
+            } else {
                 continue;
             }
-            usort($matching, static fn (array $a, array $b): int => ($b['specificity'] <=> $a['specificity'])
-                ?: ($b['quality'] <=> $a['quality'])
-                ?: ($a['index'] <=> $b['index']));
-            $effective = $matching[0];
             if ($effective['quality'] > 0.0) {
                 $candidates[] = [
                     'locale' => $candidate,
                     'quality' => $effective['quality'],
                     'index' => $effective['index'],
+                    'tier' => $tier,
                     'supportedIndex' => $supportedIndex,
                 ];
             }
@@ -93,6 +111,7 @@ final class AcceptLanguageNegotiator
         if ($candidates !== []) {
             usort($candidates, static fn (array $a, array $b): int => ($b['quality'] <=> $a['quality'])
                 ?: ($a['index'] <=> $b['index'])
+                ?: ($a['tier'] <=> $b['tier'])
                 ?: ($a['supportedIndex'] <=> $b['supportedIndex']));
             return $candidates[0]['locale'];
         }

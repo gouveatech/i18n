@@ -14,7 +14,7 @@ env:
 
 jobs:
   quality:
-    name: PHP ${{ matrix.php }} / ${{ matrix.os }} / intl
+    name: PHP ${{ matrix.php }} / ${{ matrix.os }} / ${{ matrix.intl == '1' && 'intl' || 'without intl' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
@@ -22,6 +22,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         php: ['8.1', '8.2', '8.3', '8.4', '8.5']
+        intl: ['1', '0']
+    env:
+      # The suite asserts that ext-intl matches this declaration, so a silently missing extension fails.
+      GT_I18N_EXPECT_INTL: ${{ matrix.intl }}
+      # Symlink regressions must run (not skip) where the platform allows creating symlinks.
+      GT_I18N_REQUIRE_SYMLINKS: ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -29,9 +35,11 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: intl
+          extensions: ${{ matrix.intl == '1' && 'intl' || 'intl-' }}
           coverage: none
           tools: composer:v2
+      - name: Report ext-intl
+        run: php -r "echo 'ext-intl: ', extension_loaded('intl') ? 'loaded ' . INTL_ICU_VERSION : 'absent', PHP_EOL;"
       - name: Install locked dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run checks and executable example
@@ -40,24 +48,28 @@ jobs:
         shell: bash
         run: test -z "$(git status --porcelain --untracked-files=all)"
 
-  without-intl:
-    name: PHP 8.5 / Ubuntu / without intl
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  consumer:
+    name: Isolated Composer consumer / ${{ matrix.os }} / PHP ${{ matrix.php }} / ${{ matrix.intl == '1' && 'intl' || 'without intl' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        php: ['8.1', '8.5']
+        intl: ['1', '0']
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-      - name: Set up PHP without intl
+      - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
-          extensions: intl-
+          php-version: ${{ matrix.php }}
+          extensions: ${{ matrix.intl == '1' && 'intl' || 'intl-' }}
           coverage: none
           tools: composer:v2
-      - name: Install locked dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
-      - name: Run checks and executable example
-        run: composer check
+      - name: Install the git archive of HEAD in a clean project, run the example and the smoke test
+        run: php scripts/consumer-check.php
 
   code-audit:
     name: GouveaTech Code Audit and Git metadata

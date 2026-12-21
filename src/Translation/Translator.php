@@ -11,6 +11,7 @@ use GouveaTech\I18n\Exception\InvalidCatalogException;
 use GouveaTech\I18n\Exception\InvalidTranslationParameterException;
 use GouveaTech\I18n\Exception\MissingTranslationException;
 use GouveaTech\I18n\Formatting\IntlLocaleIdentifier;
+use IntlException;
 use GouveaTech\I18n\Locale\LocaleContextInterface;
 use GouveaTech\I18n\Locale\LocaleNormalizer;
 use MessageFormatter;
@@ -76,7 +77,11 @@ final class Translator implements TranslatorInterface
                     throw new IntlExtensionRequiredException('The intl extension is required for ICU plural message patterns.');
                 }
                 $validatedParameters = self::validateParameters($parameters);
-                $formatted = MessageFormatter::formatMessage(IntlLocaleIdentifier::fromLanguageTag($candidate), $value, $validatedParameters);
+                try {
+                    $formatted = MessageFormatter::formatMessage(IntlLocaleIdentifier::fromLanguageTag($candidate), $value, $validatedParameters);
+                } catch (IntlException $exception) {
+                    throw new InvalidCatalogException('The ICU plural message pattern is invalid.', 0, $exception);
+                }
                 if ($formatted === false) {
                     throw new InvalidCatalogException('The ICU plural message pattern is invalid.');
                 }
@@ -164,7 +169,11 @@ final class Translator implements TranslatorInterface
             throw new IntlExtensionRequiredException('The intl extension is required for locale-aware plural categories.');
         }
         $pattern = '{count, plural, zero{zero} one{one} two{two} few{few} many{many} other{other}}';
-        $category = MessageFormatter::formatMessage(IntlLocaleIdentifier::fromLanguageTag($locale), $pattern, ['count' => $count]);
+        try {
+            $category = MessageFormatter::formatMessage(IntlLocaleIdentifier::fromLanguageTag($locale), $pattern, ['count' => $count]);
+        } catch (IntlException $exception) {
+            throw new InvalidCatalogException('The locale plural rule could not be evaluated.', 0, $exception);
+        }
         if (!is_string($category) || !in_array($category, ['zero', 'one', 'two', 'few', 'many', 'other'], true)) {
             throw new InvalidCatalogException('The locale plural rule could not be evaluated.');
         }

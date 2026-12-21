@@ -15,7 +15,13 @@ final class ValidatorMessages
     {
     }
 
-    /** @return array<string, string> */
+    /**
+     * Plural maps expand to "path" (other form) and "path.<category>", so a catalog entry
+     * {"min": {"string": {"one": "...", "other": "..."}}} supplies Validator's "min.string" and
+     * "min.string.one" keys.
+     *
+     * @return array<string, string>
+     */
     public function forLocale(string $locale, string $domain = 'validation'): array
     {
         $normalized = LocaleNormalizer::normalize($locale);
@@ -23,6 +29,6 @@ final class ValidatorMessages
         if ($catalog === null) {
             throw new CatalogNotFoundException('The requested validation catalog was not found.');
         }
-        return $catalog->flatMessages();
+        return $catalog->flatMessagesWithPluralForms();
     }
 }

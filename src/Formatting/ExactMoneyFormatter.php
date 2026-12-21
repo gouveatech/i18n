@@ -31,10 +31,10 @@ final class ExactMoneyFormatter
         }
 
         $formatter = $this->intl->numberFormatter($locale, 'decimal');
-        $groupSymbol = $formatter->getSymbol(NumberFormatter::GROUPING_SEPARATOR_SYMBOL);
-        $decimalSymbol = $formatter->getSymbol(NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
-        $minusSymbol = $formatter->getSymbol(NumberFormatter::MINUS_SIGN_SYMBOL);
-        $pattern = $formatter->getPattern();
+        $groupSymbol = IntlLocalizedFormatter::guard(static fn (): string => $formatter->getSymbol(NumberFormatter::GROUPING_SEPARATOR_SYMBOL));
+        $decimalSymbol = IntlLocalizedFormatter::guard(static fn (): string => $formatter->getSymbol(NumberFormatter::DECIMAL_SEPARATOR_SYMBOL));
+        $minusSymbol = IntlLocalizedFormatter::guard(static fn (): string => $formatter->getSymbol(NumberFormatter::MINUS_SIGN_SYMBOL));
+        $pattern = IntlLocalizedFormatter::guard(static fn (): string => $formatter->getPattern());
         $groupSizes = self::groupSizes($pattern);
         $groups = [];
         $size = $groupSizes[0];
@@ -86,7 +86,7 @@ final class ExactMoneyFormatter
     {
         $digits = [];
         for ($digit = 0; $digit <= 9; $digit++) {
-            $localized = $formatter->format($digit, NumberFormatter::TYPE_INT32);
+            $localized = IntlLocalizedFormatter::guard(static fn (): string|false => $formatter->format($digit, NumberFormatter::TYPE_INT32));
             if (!is_string($localized) || $localized === '') {
                 throw new IntlFormattingException('A localized digit could not be rendered.');
             }

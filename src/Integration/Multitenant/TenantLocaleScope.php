@@ -11,7 +11,7 @@ use GouveaTech\I18n\Locale\LocaleContextInterface;
 /** Maps a trusted tenant ID to a locale without making Multitenant a runtime dependency. */
 final class TenantLocaleScope
 {
-    /** @param Closure(string): ?string $localeForTenant */
+    /** @param Closure(string): mixed $localeForTenant returns the tenant's locale or null; any other result is refused */
     public function __construct(
         private readonly LocaleContextInterface $context,
         private readonly Closure $localeForTenant,
@@ -27,6 +27,9 @@ final class TenantLocaleScope
         $locale = ($this->localeForTenant)($tenantId);
         if ($locale === null) {
             throw new TenantLocaleUnavailableException('No locale is configured for the active tenant.');
+        }
+        if (!is_string($locale)) {
+            throw new TenantLocaleUnavailableException('The tenant locale resolver must return a locale string or null.');
         }
         return $this->context->run($locale, $callback);
     }

@@ -21,6 +21,10 @@
   },
   "require-dev": {
     "gouveatech/core": "^0.1.0",
+    "gouveatech/money": "^0.1.0",
+    "gouveatech/multitenant": "^0.1.0",
+    "gouveatech/mvc": "^0.1.0",
+    "gouveatech/validator": "^0.1.0",
     "phpstan/phpstan": "^2.1",
     "phpunit/phpunit": "^10.5"
   },
@@ -46,6 +50,7 @@
     "analyse": "phpstan analyse --no-progress --memory-limit=1G",
     "security-audit": "composer audit --locked",
     "demo": "php examples/basic.php",
+    "consumer": "php scripts/consumer-check.php",
     "check": [
       "@validate-metadata",
       "@lint",

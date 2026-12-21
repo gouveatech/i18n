@@ -6,10 +6,12 @@ hierarchical key and interpolates validated scalar parameters.
 
 `CatalogLoaderInterface` separates catalog storage from translation. `ArrayCatalogLoader` supports already
 loaded application data. `FileCatalogLoader` reads JSON and trusted PHP files under a configured root and
-validates size, structure, UTF-8 and path confinement. `Catalog` is immutable after validation.
+validates size, structure, UTF-8, JSON ambiguity and path confinement. `Catalog` is immutable after validation, so
+a loader instance reuses each parsed catalog; only catalogs that exist are kept, which bounds the memory by the
+files under the root.
 
 `LocaleContext` stores a stack on its own instance for the main execution and each Fiber. No static mutable
-locale is used. The optional Core provider registers both this context and the translator with Core's scoped
+locale is used. The only static state is a lazily built, read-only list of PHP time zone identifiers. The optional Core provider registers both this context and the translator with Core's scoped
 lifetime, so a Core execution scope gets its own instances. Applications without Core pass a context explicitly.
 
 `AcceptLanguageNegotiator` is independent from HTTP packages. Consumers pass the header and their supported

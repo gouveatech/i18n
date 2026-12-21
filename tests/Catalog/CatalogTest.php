@@ -89,7 +89,7 @@ final class CatalogTest extends TestCase
         $link = $localeDirectory . DIRECTORY_SEPARATOR . 'messages.json';
         if (!function_exists('symlink') || !@symlink($outside, $link)) {
             unlink($outside);
-            self::markTestSkipped('The current platform does not allow creating a symlink for this regression.');
+            self::skipUnlessSymlinksAreRequired();
         }
         try {
             $this->expectException(InvalidCatalogException::class);
@@ -97,5 +97,34 @@ final class CatalogTest extends TestCase
         } finally {
             unlink($outside);
         }
+    }
+
+    public function testRejectsSymlinkedLocaleDirectoryWhenSupported(): void
+    {
+        $outside = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'gti18n-outside-' . bin2hex(random_bytes(8));
+        mkdir($outside);
+        file_put_contents($outside . DIRECTORY_SEPARATOR . 'messages.json', '{"secret":"outside"}');
+        $link = $this->directory->path . DIRECTORY_SEPARATOR . 'en-US';
+        if (!function_exists('symlink') || !@symlink($outside, $link)) {
+            unlink($outside . DIRECTORY_SEPARATOR . 'messages.json');
+            rmdir($outside);
+            self::skipUnlessSymlinksAreRequired();
+        }
+        try {
+            $this->expectException(InvalidCatalogException::class);
+            (new FileCatalogLoader($this->directory->path))->load('en-US', 'messages');
+        } finally {
+            unlink($outside . DIRECTORY_SEPARATOR . 'messages.json');
+            rmdir($outside);
+        }
+    }
+
+    /** CI sets GT_I18N_REQUIRE_SYMLINKS=1 where symlinks work, so this essential check never skips there. */
+    private static function skipUnlessSymlinksAreRequired(): void
+    {
+        if (getenv('GT_I18N_REQUIRE_SYMLINKS') === '1') {
+            self::fail('Symlink creation failed although GT_I18N_REQUIRE_SYMLINKS=1 requires this regression to run.');
+        }
+        self::markTestSkipped('The current platform does not allow creating a symlink for this regression.');
     }
 }

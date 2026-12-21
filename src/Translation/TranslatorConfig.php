@@ -70,10 +70,11 @@ final class TranslatorConfig
         };
         $visit($locale);
 
-        $language = explode('-', $locale)[0];
-        if (!isset($visited[$language])) {
-            $result[] = $language;
-            $visited[$language] = true;
+        foreach (self::parents($locale) as $parent) {
+            if (!isset($visited[$parent])) {
+                $result[] = $parent;
+                $visited[$parent] = true;
+            }
         }
         foreach ([$this->fallbackLocale, $this->defaultLocale] as $fallback) {
             if (!isset($visited[$fallback])) {
@@ -83,6 +84,31 @@ final class TranslatorConfig
         }
 
         return $result;
+    }
+
+    /**
+     * Truncation parents, most specific first: zh-Hant-TW gives zh-Hant then zh, so a script is never
+     * skipped in favour of the bare language. Extension and private-use sequences are dropped whole.
+     *
+     * @return list<string>
+     */
+    private static function parents(string $locale): array
+    {
+        $parts = explode('-', $locale);
+        foreach ($parts as $index => $part) {
+            if ($index > 0 && strlen($part) === 1) {
+                $parts = array_slice($parts, 0, $index);
+                break;
+            }
+        }
+        $parents = [];
+        if (count($parts) !== count(explode('-', $locale))) {
+            $parents[] = implode('-', $parts);
+        }
+        for ($length = count($parts) - 1; $length >= 1; $length--) {
+            $parents[] = implode('-', array_slice($parts, 0, $length));
+        }
+        return $parents;
     }
 
     private function assertNoFallbackCycles(): void

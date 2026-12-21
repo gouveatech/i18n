@@ -38,7 +38,13 @@ $localeContext->run('pt-BR', function () use ($translator): void {
 Catalog files use `translations/<locale>/<domain>.json` or `.php`. Do not provide both formats for the same
 locale and domain. PHP catalogs are executable trusted application code. JSON catalogs are data and are
 validated for structure, UTF-8, depth, entry count and configured byte size. Catalogs are limited to 4 MiB,
-10000 entries and 32 nested map levels.
+10000 entries and 32 nested map levels. A JSON catalog must be an object; repeated member names and JSON arrays
+are rejected because `json_decode()` would otherwise keep only the last duplicate or turn a list into numeric
+keys. Digit-only segments such as `errors.404` are valid keys. A map whose keys are all plural categories
+(`zero`, `one`, `two`, `few`, `many`, `other`) is a plural map and must contain `other`.
+
+A `FileCatalogLoader` parses each catalog file once and reuses the immutable result for later lookups; create a
+new loader to pick up edited files in a long-running worker. Missing catalogs are not remembered.
 
 ```json
 {
@@ -48,6 +54,16 @@ validated for structure, UTF-8, depth, entry count and configured byte size. Cat
   }
 }
 ```
+
+## Fallback
+
+For a locale such as `zh-Hant-TW` the translator tries the locale itself, its configured fallbacks in order, its
+truncation parents (`zh-Hant`, then `zh`; extension sequences such as `-u-nu-latn` are dropped whole), then the
+configured fallback locale and the default locale. A script is therefore never skipped in favour of the bare
+language. Locale tags are normalized to BCP 47 casing (`pt_br` becomes `pt-BR`, `AR-eg-U-NU-LATN` becomes
+`ar-EG-u-nu-latn`); catalog directories must use the normalized spelling.
+
+## Interpolation
 
 Hierarchical keys use dot-separated segments. Interpolation accepts finite scalar values and valid UTF-8
 strings (at most 128 parameters and 262144 combined parameter bytes per call). It does not HTML-escape output. Escape at the final HTML, attribute, URL, JavaScript or other output

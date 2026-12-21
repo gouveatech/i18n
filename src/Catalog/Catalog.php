@@ -16,7 +16,7 @@ final class Catalog
     public readonly string $locale;
     public readonly string $domain;
 
-    /** @var array<string, mixed> */
+    /** @var array<array-key, mixed> Keys are validated segments; PHP stores digit-only ones as int. */
     private readonly array $messages;
 
     /** @param array<array-key, mixed> $messages */
@@ -83,12 +83,25 @@ final class Catalog
     /** @return array<string, string> Flattened message strings; plural entries are omitted. */
     public function flatMessages(): array
     {
-        return self::flatten($this->messages);
+        return self::flatten($this->messages, '', false);
+    }
+
+    /**
+     * Flattened messages in which a plural map at "path" contributes "path" (its other form) and
+     * "path.<category>" for each other category, the layout Validator uses for "min.string" and
+     * "min.string.one".
+     *
+     * @internal Used by the Validator adapter.
+     * @return array<string, string>
+     */
+    public function flatMessagesWithPluralForms(): array
+    {
+        return self::flatten($this->messages, '', true);
     }
 
     /**
      * @param array<array-key, mixed> $messages
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private static function validateMap(array $messages, int $depth, int &$entries, int &$totalBytes): array
     {
@@ -97,7 +110,11 @@ final class Catalog
         }
         $validated = [];
         foreach ($messages as $key => $value) {
-            if (!is_string($key) || preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $key) !== 1) {
+            // PHP turns digit-only keys such as "404" into integers; they are valid key segments.
+            if (is_int($key)) {
+                $key = (string) $key;
+            }
+            if (preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $key) !== 1) {
                 throw new InvalidCatalogException('Catalog keys must use letters, digits, underscore or hyphen.');
             }
             $entries++;
@@ -161,18 +178,21 @@ final class Catalog
      * @param array<array-key, mixed> $messages
      * @return array<string, string>
      */
-    private static function flatten(array $messages, string $prefix = ''): array
+    private static function flatten(array $messages, string $prefix, bool $withPluralForms): array
     {
         $flat = [];
         foreach ($messages as $key => $value) {
-            if (!is_string($key)) {
-                continue;
-            }
-            $path = $prefix === '' ? $key : $prefix . '.' . $key;
+            $path = $prefix === '' ? (string) $key : $prefix . '.' . $key;
             if (is_string($value)) {
                 $flat[$path] = $value;
             } elseif (is_array($value) && !self::isPluralMap($value)) {
-                $flat = array_merge($flat, self::flatten($value, $path));
+                $flat = array_merge($flat, self::flatten($value, $path, $withPluralForms));
+            } elseif (is_array($value) && $withPluralForms) {
+                foreach ($value as $category => $form) {
+                    if (is_string($form)) {
+                        $flat[$category === 'other' ? $path : $path . '.' . $category] = $form;
+                    }
+                }
             }
         }
         return $flat;

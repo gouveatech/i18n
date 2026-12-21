@@ -9,7 +9,9 @@ either service to a process singleton if locale context is in use.
 ## Validator
 
 `ValidatorMessages::forLocale('pt-BR', 'validation')` returns a flat key-to-message map suitable for the
-existing Validator `messages` argument. This adapter does not depend on Validator and does not change its
+existing Validator `messages` argument. A plural map expands to the Validator layout: a catalog entry
+`{"min": {"string": {"one": "...", "other": "..."}}}` supplies `min.string` (the `other` form) and
+`min.string.one`. This adapter does not depend on Validator and does not change its
 message placeholder contract; catalog messages must use the placeholder syntax expected by the consumer.
 
 ## MVC
