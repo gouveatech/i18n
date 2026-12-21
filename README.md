@@ -4,6 +4,8 @@ Framework-agnostic translation, locale context, negotiation and localized format
 The runtime has no required package dependencies. PHP and JSON catalogs, hierarchical keys, explicit fallback
 chains and Fiber-local locale context are provided. ICU plural rules and localized formatting require `ext-intl`.
 
+Status: **0.1.0**, first stable release (21/12/2026), after an independent audit.
+
 ## Install
 
 ```sh

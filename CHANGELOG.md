@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-21
 
-- Initial v0.1.0 candidate: translation catalogs, locale negotiation and Fiber-local scope, explicit fallback,
+First stable release, after an independent audit.
+
+- Initial release: translation catalogs, locale negotiation and Fiber-local scope, explicit fallback,
   pluralization, localized formatting and optional framework adapters.
 - Independent audit GT-FRAMEWORK-019-AUDIT fixes before release:
   - `AcceptLanguageNegotiator` falls back to the first supported locale of the same language, as documented

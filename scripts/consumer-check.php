@@ -190,6 +190,12 @@ foreach (['default autoloader' => null, 'authoritative classmap' => '--classmap-
     if ($code !== 0) {
         failCheck('consumer smoke test failed against the installed package (' . $mode . ')');
     }
+    // The full public-API homologation, run against the installed copy (scripts/ itself is not distributed).
+    [$code, $out] = runCommand([...$php, $root . '/scripts/release-homologation.php', $work . '/app/vendor/autoload.php'], $work . '/app');
+    echo $out;
+    if ($code !== 0) {
+        failCheck('release homologation failed against the installed package (' . $mode . ')');
+    }
 }
 
 removeTree($work);
