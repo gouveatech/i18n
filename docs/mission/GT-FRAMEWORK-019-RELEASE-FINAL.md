@@ -1,11 +1,11 @@
 # GT-FRAMEWORK-019-RELEASE-FINAL — I18n v0.1.0
 
-> **Retomada:** v0.1.0 publicada no GitHub (tag anotada `787af43` → `07a7b94`, Release pelo workflow `Release`), com ZIP público homologado em consumidor limpo. Packagist **não registrado**.
-> **Decisões fechadas:** release criada pelo workflow `Release` com o `GITHUB_TOKEN` do repositório; a tag nunca é movida; nada foi registrado no Packagist em nome do proprietário.
-> **Bloqueio:** registro no Packagist, que exige a conta do proprietário (autorização obrigatória da plataforma).
-> **Próximo passo:** o proprietário registra `https://github.com/gouveatech/i18n` no Packagist; depois, homologar `composer require gouveatech/i18n:0.1.0` exclusivamente pelo Packagist.
+> **Retomada:** Packagist homologado (GT-FRAMEWORK-019-RELEASE-HOMOLOGACAO, 21/12/2026). Um consumidor limpo instalou `gouveatech/i18n` 0.1.0 só pelo Packagist, com source e dist `07a7b94` e árvore idêntica à tag. Exemplo, homologação (58 verificações com intl, 52 sem), opcionais reais, `validate` e `audit` passaram em PHP 8.1 e 8.5, nos dois modos de autoload. Ver a seção final.
+> **Decisões fechadas:** release criada pelo workflow `Release` com o `GITHUB_TOKEN` do repositório; a tag nunca é movida; o cadastro no Packagist foi feito pelo proprietário.
+> **Bloqueio:** nenhum.
+> **Próximo passo:** nada pendente para a v0.1.0.
 
-**Veredito: PUBLICADO NO GITHUB E HOMOLOGADO A PARTIR DO ZIP PÚBLICO; Packagist pendente de registro.**
+**Veredito: APROVADO, PUBLICADO NO GITHUB E NO PACKAGIST, HOMOLOGADO.**
 Nenhum defeito novo foi encontrado. Esta missão não alterou `src/`, `examples/` nem `composer.json`.
 
 ## Base e governança
@@ -26,7 +26,7 @@ Nenhum defeito novo foi encontrado. Esta missão não alterou `src/`, `examples/
 | CI do preparo | [50929247333](https://github.com/gouveatech/i18n/actions/runs/50929247333): **29/29** (qualidade PHP 8.1–8.5 × Ubuntu/Windows × com/sem intl; consumidor isolado PHP 8.1/8.5 × Ubuntu/Windows × com/sem intl, agora executando a homologação completa; Code Audit e `git-meta`). |
 | Tag | `v0.1.0`, anotada, tagger `Angelo Gouvea <256850759+angelogouvea-lab@users.noreply.github.com>`. Objeto `787af4351726d31953498fb80fd4be5631905326`, alvo `07a7b946516234e3d630c06aab62e2d47717c406`. Conferida por `git ls-remote` (`refs/tags/v0.1.0^{}`) e pela API (`object.type = tag`). |
 | GitHub Release | https://github.com/gouveatech/i18n/releases/tag/v0.1.0, "GouveaTech I18n 0.1.0". Não é rascunho nem pré-release; notas extraídas do `CHANGELOG.md`. Criada pelo workflow `Release`, run [50930098019](https://github.com/gouveatech/i18n/actions/runs/50930098019), que exige tag anotada e seção correspondente no changelog. |
-| Packagist | **Não registrado** (`repo.packagist.org/p2/gouveatech/i18n.json` 404; busca vazia). |
+| Packagist | https://packagist.org/packages/gouveatech/i18n, cadastrado pelo proprietário depois da release (na missão de release estava em 404). Homologado na seção final. |
 
 ## Distribuição
 
@@ -81,9 +81,29 @@ Também passaram o consumidor isolado do repositório (`scripts/consumer-check.p
 
 ## Packagist
 
-O pacote não está cadastrado. **O cadastro manual de `https://github.com/gouveatech/i18n` cabe ao proprietário.** A homologação pública (instalação exclusivamente pelo Packagist) não foi declarada e só será feita depois do cadastro.
+Na missão de release o pacote não estava cadastrado. O proprietário fez o cadastro manual de `https://github.com/gouveatech/i18n`, e a homologação pública está na seção final.
 
 ## Governança
 
 - O inventário oficial (`docs/inventario/CATALOGO-APLICATIVOS-GOUVEATECH.md`, repositório ADM) foi atualizado com reserva, com o estado real: publicado no GitHub e aguardando Packagist.
 - Os diretórios temporários do ZIP e dos consumidores foram removidos ao final.
+
+## Homologação pelo Packagist (GT-FRAMEWORK-019-RELEASE-HOMOLOGACAO)
+
+- **Disponibilidade:** `https://packagist.org/packages/gouveatech/i18n` responde 200.
+- **Metadados** (`repo.packagist.org/p2/gouveatech/i18n.json`): uma versão, `v0.1.0` (normalizada `0.1.0.0`, estável). Source e dist apontam para `07a7b946516234e3d630c06aab62e2d47717c406`; dist ZIP em `api.github.com/repos/gouveatech/i18n/zipball/07a7b94…`; `require` só `php >=8.1 <8.6`.
+- **Tag:** continua `787af4351726d31953498fb80fd4be5631905326` → `07a7b946516234e3d630c06aab62e2d47717c406`, conferida por `git ls-remote`; não foi tocada.
+- **Consumidor:** diretório temporário com `composer.json` **sem nenhuma entrada `repositories`** (só packagist.org), `minimum-stability: stable`, sem aliases. Rodou `composer require gouveatech/i18n:0.1.0`.
+- **Instalação:** `vendor/composer/installed.json` registra a versão `v0.1.0`, source e dist `07a7b94…`, `installation-source: dist`. `vendor/gouveatech` contém só `i18n`.
+- **Integridade:** os 46 arquivos instalados têm SHA-256 idêntico ao `git archive v0.1.0`. O pacote traz só `src/`, `examples/`, `docs/`, `composer.json` e os documentos `README`, `CHANGELOG`, `LICENSE`, `SECURITY`, `THREAT-MODEL` e `ARCHITECTURE`.
+- **Composer:** `composer validate --strict` válido e `composer audit --locked` online sem avisos, tanto só com o i18n quanto com as integrações opcionais.
+
+| Execução (Windows) | Resultado |
+| --- | --- |
+| `scripts/release-homologation.php`, PHP 8.5.13 e 8.1.25 × autoloader padrão e classmap autoritativo (31 classes no classmap) | com intl: **58 verificações, 0 falhas** nas 4 combinações; sem intl: **52 verificações, 0 falhas** nas 4 combinações, com `IntlExtensionRequiredException` conferida |
+| Exemplo distribuído `vendor/gouveatech/i18n/examples/basic.php` | `Olá, Ada!`, `Você tem 2 itens.`, `Hello, Grace!` nas 8 combinações |
+| Opcionais ausentes | Core, Validator, MVC, Money e Multitenant não instalados; o adaptador Core não é carregado pelo uso comum, nas 8 combinações |
+| Integrações opcionais reais do Packagist (`core`, `validator`, `mvc`, `money`, `multitenant` v0.1.0), PHP 8.5 e 8.1, com e sem intl | Core: duas unidades `runInScope` isoladas; Validator: mensagens pt-BR com `min:2`; MVC: `<script>` escapado na saída; Multitenant: `TenantId` mapeado e contexto restaurado; Money: `1.234.567,89 BRL` com intl e exceção tipada sem intl |
+
+- **Defeitos:** nenhum. A auditoria concluída não foi repetida, e o código instalado é byte a byte o da tag homologada no CI 50929247333 (29/29).
+- **Limpeza:** o consumidor temporário e os arquivos de comparação foram removidos.
