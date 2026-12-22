@@ -2,8 +2,8 @@
 
 > **Retomada:** Packagist homologado (GT-FRAMEWORK-019-RELEASE-HOMOLOGACAO, 21/12/2026). Um consumidor limpo instalou `gouveatech/i18n` 0.1.0 só pelo Packagist, com source e dist `07a7b94` e árvore idêntica à tag. Exemplo, homologação (58 verificações com intl, 52 sem), opcionais reais, `validate` e `audit` passaram em PHP 8.1 e 8.5, nos dois modos de autoload. Ver a seção final.
 > **Decisões fechadas:** release criada pelo workflow `Release` com o `GITHUB_TOKEN` do repositório; a tag nunca é movida; o cadastro no Packagist foi feito pelo proprietário.
-> **Bloqueio:** nenhum.
-> **Próximo passo:** nada pendente para a v0.1.0.
+> **Bloqueio:** o inventário ADM (`docs/inventario/CATALOGO-APLICATIVOS-GOUVEATECH.md`) está reservado pelo Capivara (GT-FRAMEWORK-020-RELEASE, até 22/12/2026 09:25). A seção 17 ainda diz "Packagist pendente".
+> **Próximo passo:** quando a reserva expirar ou for liberada, atualizar a seção 17 para "publicado e homologado" com as evidências da seção final. O pacote em si não tem pendência.
 
 **Veredito: APROVADO, PUBLICADO NO GITHUB E NO PACKAGIST, HOMOLOGADO.**
 Nenhum defeito novo foi encontrado. Esta missão não alterou `src/`, `examples/` nem `composer.json`.
@@ -107,3 +107,4 @@ Na missão de release o pacote não estava cadastrado. O proprietário fez o cad
 
 - **Defeitos:** nenhum. A auditoria concluída não foi repetida, e o código instalado é byte a byte o da tag homologada no CI 50929247333 (29/29).
 - **Limpeza:** o consumidor temporário e os arquivos de comparação foram removidos.
+- **Inventário:** a atualização da seção 17 foi recusada pelo `gt_governanca.py reservar` e pelo `pre-commit` do git-guard, porque o arquivo está reservado pelo Capivara (GT-FRAMEWORK-020-RELEASE). A edição local foi desfeita (arquivo idêntico ao HEAD, sem commit) para não sobrepor trabalho de outro agente. A seção 17 segue com o estado da release (GitHub publicado, Packagist pendente) até ser atualizada depois da reserva.
