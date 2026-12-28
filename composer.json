@@ -2,7 +2,7 @@
   "name": "gouveatech/i18n",
   "description": "A framework-agnostic internationalization library for the GouveaTech PHP Framework.",
   "type": "library",
-  "license": "MIT",
+  "license": "(MIT AND LicenseRef-GouveaTech-Source-Available-1.0)",
   "keywords": ["i18n", "internationalization", "translations", "locale", "php"],
   "homepage": "https://github.com/gouveatech/i18n",
   "authors": [

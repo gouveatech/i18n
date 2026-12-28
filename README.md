@@ -4,12 +4,12 @@ Framework-agnostic translation, locale context, negotiation and localized format
 The runtime has no required package dependencies. PHP and JSON catalogs, hierarchical keys, explicit fallback
 chains and Fiber-local locale context are provided. ICU plural rules and localized formatting require `ext-intl`.
 
-Status: **0.1.0**, first stable release (21/12/2026), after an independent audit.
+Status: **0.2.0**, source-available release; the PHP API and runtime requirements are unchanged.
 
 ## Install
 
 ```sh
-composer require gouveatech/i18n
+composer require gouveatech/i18n:^0.2.0
 ```
 
 For date, number, percent, currency and locale plural formatting, install/enable PHP's `intl` extension.
@@ -99,3 +99,7 @@ mandatory runtime dependency. See [API](docs/API.md), [Architecture](ARCHITECTUR
 and [Threat model](THREAT-MODEL.md) for contracts and limits.
 
 Run `composer check` for strict metadata validation, lint, tests, PHPStan, audit and the executable example.
+
+## License
+
+Version `0.2.0` is source-available under the MIT License, Commons Clause 1.0 and GouveaTech Commercial Integration and Attribution Addendum 1.0. It permits free use, study, modification, redistribution and integration into commercial software and paid SaaS products with substantial independent functionality, including where I18n contributes substantially to product value. Selling or hosting I18n itself, or a substantially equivalent renamed or mechanically modified package, remains restricted. Preserve original notices and identify authorship accurately. The published `v0.1.0` release remains under its original MIT terms. This is not an OSI-approved Open Source license. See [LICENSE](LICENSE).
